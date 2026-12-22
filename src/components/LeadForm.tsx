@@ -31,7 +31,15 @@ export default function LeadForm({ defaultModel }: { defaultModel?: string } = {
     const setCarNote = (car?: string | null) => {
       if (!car) return;
       setModel(car);
-      setNote((current) => (current.trim() ? current : `Меня заинтересовал автомобиль: ${car}`));
+      setNote((current) => {
+        const trimmed = current.trim();
+        // Автоподставленный комментарий обновляем на выбранный вариант;
+        // свой текст клиента не трогаем.
+        if (!trimmed || trimmed.startsWith("Меня заинтересовал автомобиль:")) {
+          return `Меня заинтересовал автомобиль: ${car}`;
+        }
+        return current;
+      });
     };
 
     const searchParams = new URLSearchParams(window.location.search);
