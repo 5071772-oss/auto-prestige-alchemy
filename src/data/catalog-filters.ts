@@ -1,6 +1,9 @@
 import { CAR_CLASSES } from "./car-classes";
 import type { StockCar } from "./stock";
 
+/** По чему строится фильтр: класс и марка. Подходят и машина, и карточка модели склада. */
+export type CatalogFilterable = Pick<StockCar, "carClass" | "make">;
+
 export interface CatalogFilter {
   /** Значение категории: оно уходит в адрес страницы. */
   value: string;
@@ -15,7 +18,7 @@ export interface CatalogFilter {
  * марки — её название само появилось в фильтре, убрали последнюю — исчезло.
  * Классы идут первыми, дальше марки по алфавиту.
  */
-export function catalogFilters(cars: StockCar[]): CatalogFilter[] {
+export function catalogFilters(cars: CatalogFilterable[]): CatalogFilter[] {
   const classes: CatalogFilter[] = CAR_CLASSES.map((item) => ({
     value: item.id,
     label: item.label,

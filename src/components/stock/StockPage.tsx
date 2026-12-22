@@ -5,6 +5,8 @@ import type { StockCar } from "@/data/stock";
 import { carClassById } from "@/data/car-classes";
 import { catalogFilterUrl, catalogFilters, filterFromSearch } from "@/data/catalog-filters";
 import { useCatalog } from "@/lib/chatium-catalog";
+import { useStock } from "@/lib/chatium-stock";
+import { StockModelsSection } from "@/components/stock/StockModelCard";
 import { useSeo } from "@/lib/seo";
 import { GOALS, reachGoal } from "@/lib/analytics";
 import { Link, useSearchParams } from "react-router-dom";
@@ -165,6 +167,7 @@ export default function StockPage({ mode = "stock" }: { mode?: "stock" | "order"
   const isCatalog = mode === "catalog";
 
   const catalog = useCatalog();
+  const stock = useStock();
 
   // Сначала машины по режиму страницы, затем — выбранная категория из адреса
   const baseCars = catalog.cars.filter((car) =>
@@ -178,8 +181,19 @@ export default function StockPage({ mode = "stock" }: { mode?: "stock" | "order"
     return true;
   });
 
-  // Категории фильтра собираются из самих автомобилей: новая марка появляется сама
-  const filters = catalogFilters(baseCars);
+  // Склад показываем в каталоге и в наличии, но не в поставке: это всё машины в наличии
+  const baseStock = isOrder ? [] : stock.models;
+  const stockModels = baseStock.filter((model) => {
+    if (activeClass) return model.carClass === activeClass.id;
+    if (activeBrand) return model.brand === activeBrand;
+    return true;
+  });
+
+  // Категории фильтра собираются из машин и склада: новая марка появляется сама
+  const filters = catalogFilters([
+    ...baseCars,
+    ...baseStock.map((model) => ({ carClass: model.carClass, make: model.brand })),
+  ]);
   const activeFilter = filterFromSearch(filters, searchParams.get("class"), activeBrand);
 
   // Заголовок и описание страницы: у отфильтрованного каталога свой заголовок,
@@ -243,7 +257,7 @@ export default function StockPage({ mode = "stock" }: { mode?: "stock" | "order"
                   onClick={() => reachGoal(GOALS.filterClick, { filter: "Все" })}
                 >
                   Все
-                  <span className="text-muted-foreground">{baseCars.length}</span>
+                  <span className="text-muted-foreground">{baseCars.length + baseStock.length}</span>
                 </Link>
                 {filters.map((filter) => (
                   <Link
@@ -269,7 +283,7 @@ export default function StockPage({ mode = "stock" }: { mode?: "stock" | "order"
         <div className="container">
           {activeFilter && (
             <p className="mb-10 text-xs uppercase tracking-[0.25em] text-muted-foreground">
-              {activeFilter.label} · {cars.length}
+              {activeFilter.label} · {cars.length + stockModels.length}
             </p>
           )}
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -278,7 +292,7 @@ export default function StockPage({ mode = "stock" }: { mode?: "stock" | "order"
             ))}
           </div>
 
-          {cars.length === 0 && (
+          {cars.length === 0 && stockModels.length === 0 && (
             <div className="border border-dashed border-border p-10 text-center sm:p-16">
               <p className="font-display text-2xl text-gradient-soft">
                 {activeFilter ? `В категории «${activeFilter.label}» пока нет автомобилей` : "Автомобилей пока нет"}
@@ -297,6 +311,9 @@ export default function StockPage({ mode = "stock" }: { mode?: "stock" | "order"
           )}
         </div>
       </section>
+
+      {/* Склад Москва: карточки моделей с вариантами */}
+      <StockModelsSection models={stockModels} />
 
       {/* Contact Section */}
       <section id="contact" className="py-32 bg-background relative overflow-hidden">

@@ -41,6 +41,7 @@ const DIST = path.join(ROOT, "dist");
 
 const SITE_URL = "https://nixxon-auto.ru";
 const CATALOG_URL = "https://avnhome2012.chatium.ru/premium-auto/catalog/api/public/cars";
+const STOCK_URL = "https://avnhome2012.chatium.ru/premium-auto/catalog/api/public/stock";
 const CATALOG_TIMEOUT_MS = 15000;
 
 /**
@@ -205,7 +206,7 @@ function carPage(car) {
   };
 }
 
-function catalogPage(cars) {
+function catalogPage(cars, stockModels = []) {
   const body = `
           <p>Премиальные автомобили в наличии и в поставке: подбор под задачу, проверка до сделки, покупка под ключ, импорт из Европы, Америки, Китая, Кореи, Японии и ОАЭ.</p>
           ${list(
@@ -213,7 +214,13 @@ function catalogPage(cars) {
               (car) =>
                 `<a href="/catalog/${car.slug}" style="color:#D1B06B">${escapeHtml([car.brand, car.model].filter(Boolean).join(" "))}</a>${car.year ? `, ${car.year}` : ""}${car.priceCash ? ` — ${escapeHtml(car.priceCash)}` : ""}${car.statusLabel ? ` (${escapeHtml(car.statusLabel)})` : ""}`,
             ),
-          )}`;
+          )}
+          ${stockModels.length ? `<h2 style="font-size:20px;margin:24px 0 8px">Склад Москва — модели в наличии</h2>${list(
+            stockModels.map(
+              (model) =>
+                `<a href="/catalog/model/${model.slug}" style="color:#D1B06B">${escapeHtml(model.title)}</a> — ${model.totalCars} ${pluralCars(model.totalCars)} в наличии, ${escapeHtml(model.priceFromText)}`,
+            ),
+          )}` : ""}`;
   return {
     path: "/catalog",
     title: "Автомобили в наличии и под заказ — Николаев Premium auto",
@@ -260,6 +267,33 @@ function homePage() {
       sameAs: [TELEGRAM],
     },
   };
+}
+
+function pluralCars(count) {
+  const mod10 = count % 10;
+  const mod100 = count % 100;
+  if (mod10 === 1 && mod100 !== 11) return "машина";
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return "машины";
+  return "машин";
+}
+
+/** Склад Москва: модели в наличии со списком вариантов. Ошибка не ломает сборку. */
+async function fetchStock() {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), CATALOG_TIMEOUT_MS);
+  try {
+    const response = await fetch(STOCK_URL, { signal: controller.signal });
+    if (!response.ok) throw new Error(`склад ответил ${response.status}`);
+    const data = await response.json();
+    const models = Array.isArray(data?.models) ? data.models : [];
+    console.log(`[seo] склад получен: ${models.length} моделей`);
+    return models;
+  } catch (error) {
+    console.warn(`[seo] склад недоступен (${error.message}): карта сайта собрана без страниц моделей`);
+    return [];
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 async function fetchCars() {
@@ -354,10 +388,16 @@ async function main() {
   const templatePath = path.join(DIST, "index.html");
   const template = await readFile(templatePath, "utf8");
   const cars = await fetchCars();
+  const stockModels = await fetchStock();
 
   const pages = [
     { ...homePage(), priority: "1.0" },
-    { ...catalogPage(cars), priority: "0.9" },
+    { ...catalogPage(cars, stockModels), priority: "0.9" },
+    ...stockModels.map((model) => ({
+      path: `/catalog/model/${model.slug}`,
+      title: `${model.title} — ${model.totalCars} ${pluralCars(model.totalCars)} в наличии | Николаев Premium auto`,
+      priority: "0.7",
+    })),
     ...cars.map((car) => ({ ...carPage(car), priority: "0.8" })),
     { path: "/premium", title: "Премиум автомобили — Audi, BMW, Mercedes-Benz | Николаев Premium auto", priority: "0.8" },
     { path: "/luxury", title: "Лакшери автомобили — Porsche, Range Rover, AMG | Николаев Premium auto", priority: "0.8" },

@@ -4,6 +4,8 @@ import SiteFooter from "@/components/site/SiteFooter";
 import { SectionLabel } from "@/components/site/SectionLabel";
 import { CarCard } from "@/components/stock/StockPage";
 import { useCatalog } from "@/lib/chatium-catalog";
+import { useStock } from "@/lib/chatium-stock";
+import { StockModelsSection } from "@/components/stock/StockModelCard";
 import { useSeo } from "@/lib/seo";
 import { CAR_CLASSES, type CarClass, type CarClassId } from "@/data/car-classes";
 import { PHONE, PHONE_FORMATTED, TELEGRAM_URL } from "@/lib/brand";
@@ -19,6 +21,8 @@ export default function CarClassPage({ classId }: { classId: CarClassId }) {
   const carClass = CAR_CLASSES.find((item) => item.id === classId) as CarClass;
   const { cars, loading } = useCatalog();
   const inClass = cars.filter((car) => car.carClass === classId);
+  const { models } = useStock();
+  const inClassStock = models.filter((model) => model.carClass === classId);
   const others = CAR_CLASSES.filter((item) => item.id !== classId);
 
   useSeo({
@@ -116,6 +120,9 @@ export default function CarClassPage({ classId }: { classId: CarClassId }) {
             ))}
           </div>
         </section>
+
+        {/* Склад Москва: модели этого класса в наличии */}
+        <StockModelsSection models={inClassStock} />
       </main>
 
       <SiteFooter />

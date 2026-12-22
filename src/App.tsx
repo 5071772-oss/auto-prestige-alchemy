@@ -11,6 +11,7 @@ const Stock = React.lazy(() => import("./pages/Stock.tsx"));
 const Stock2 = React.lazy(() => import("./pages/Stock2.tsx"));
 const Catalog = React.lazy(() => import("./pages/Catalog.tsx"));
 const Car = React.lazy(() => import("./pages/Car.tsx"));
+const StockModel = React.lazy(() => import("./pages/StockModel.tsx"));
 const Quiz = React.lazy(() => import("./pages/Quiz.tsx"));
 const CarClassPage = React.lazy(() => import("./pages/CarClass.tsx"));
 const Financing = React.lazy(() => import("./pages/Financing.tsx"));
@@ -40,6 +41,8 @@ const App = () => (
             <Route path="/" element={<Index />} />
             <Route path="/stock" element={<Stock />} />
             <Route path="/catalog" element={<Catalog />} />
+            {/* Склад: карточка модели со списком машин в наличии */}
+            <Route path="/catalog/model/:slug" element={<StockModel />} />
             <Route path="/catalog/:slug" element={<Car />} />
             {/* Квиз из 7 вопросов — первый шаг работы, обещанный на главной странице */}
             <Route path="/podbor" element={<Quiz />} />
