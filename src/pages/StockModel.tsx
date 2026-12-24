@@ -43,7 +43,7 @@ export default function StockModel() {
     if (!model) return [];
     const map = new Map<string, StockVariant[]>();
     for (const variant of model.variants) {
-      const key = variant.trim || model.model;
+      const key = variant.trim || "Комплектация уточняется";
       const list = map.get(key) ?? [];
       list.push(variant);
       map.set(key, list);

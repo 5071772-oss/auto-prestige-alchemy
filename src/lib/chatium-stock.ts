@@ -11,7 +11,7 @@ import { useEffect, useMemo, useState } from "react";
 const STOCK_URL = "https://avnhome2012.chatium.ru/premium-auto/catalog/api/public/stock";
 
 /** Копия склада в браузере: следующая страница открывается уже с данными. */
-const CACHE_KEY = "nixxon-stock-v1";
+const CACHE_KEY = "nixxon-stock-v2";
 const CACHE_TTL_MS = 30 * 60 * 1000;
 const TIMEOUT_MS = 10_000;
 
