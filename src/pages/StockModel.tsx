@@ -120,12 +120,14 @@ export default function StockModel() {
           <div className="border border-border">
             {groups.map((group) => (
               <div key={group.trim} className="border-b border-border last:border-b-0">
-                <div className="flex flex-wrap items-baseline justify-between gap-2 bg-graphite-deep px-5 py-3 sm:px-6">
-                  <h2 className="font-display text-xl text-gradient-soft">{group.trim}</h2>
-                  <span className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-                    {group.variants.reduce((sum, variant) => sum + variant.quantity, 0)} шт.
-                  </span>
-                </div>
+                {(group.trim || groups.length > 1) && (
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 bg-graphite-deep px-5 py-3 sm:px-6">
+                    <h2 className="font-display text-xl text-gradient-soft">{group.trim}</h2>
+                    <span className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+                      {group.variants.reduce((sum, variant) => sum + variant.quantity, 0)} шт.
+                    </span>
+                  </div>
+                )}
                 <div className="divide-y divide-border">
                   {group.variants.map((variant, index) => (
                     <div
