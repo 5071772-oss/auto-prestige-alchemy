@@ -249,9 +249,16 @@ export default function StockPage({ mode = "stock" }: { mode?: "stock" | "order"
             </p>
           </Reveal>
 
+          
+        </div>
+      </section>
+
+      {/* Stock Grid */}
+      <section className="py-20 bg-graphite-deep/30">
+        <div className="container">
           {isCatalog && filters.length > 0 && (
-            <Reveal delay={320}>
-              <div className="mt-12" role="group" aria-label="Категории автомобилей">
+            <div className="mb-10" role="group" aria-label="Категории автомобилей">
+              <div className="flex flex-wrap items-center justify-between gap-4">
                 <button
                   type="button"
                   className="inline-flex h-12 items-center gap-3 border border-border bg-background/60 px-5 text-xs uppercase tracking-[0.2em] transition-smooth hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -269,74 +276,70 @@ export default function StockPage({ mode = "stock" }: { mode?: "stock" | "order"
                     aria-hidden="true"
                   />
                 </button>
+                <p className="text-[11px] uppercase tracking-[0.25em] text-muted-foreground">
+                  {activeFilter ? `${activeFilter.label} · ${cars.length + stockModels.length}` : `${baseCars.length + baseStock.length} предложений`}
+                </p>
+              </div>
 
-                {filtersOpen && (
-                  <div id="catalog-filters" className="mt-4 border border-border bg-graphite-deep/60 p-6">
-                    <div>
-                      <div className="text-[10px] uppercase tracking-[0.25em] text-muted-foreground">Класс</div>
-                      <div className="mt-3 flex flex-wrap gap-2">
+              {filtersOpen && (
+                <div id="catalog-filters" className="mt-4 border border-border bg-graphite-deep/60 p-6">
+                  <div>
+                    <div className="text-[10px] uppercase tracking-[0.25em] text-muted-foreground">Класс</div>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <Link
+                        to={catalogFilterUrl(null)}
+                        className={chipClass(!activeFilter)}
+                        onClick={() => {
+                          setFiltersOpen(false);
+                          reachGoal(GOALS.filterClick, { filter: "Все" });
+                        }}
+                      >
+                        Все
+                        <span className="text-muted-foreground">{baseCars.length + baseStock.length}</span>
+                      </Link>
+                      {filters.filter((filter) => filter.kind === "class").map((filter) => (
                         <Link
-                          to={catalogFilterUrl(null)}
-                          className={chipClass(!activeFilter)}
+                          key={`class-${filter.value}`}
+                          to={catalogFilterUrl(filter)}
+                          className={chipClass(activeFilter?.kind === "class" && activeFilter.value === filter.value)}
+                          aria-current={activeFilter?.kind === "class" && activeFilter.value === filter.value ? "true" : undefined}
                           onClick={() => {
                             setFiltersOpen(false);
-                            reachGoal(GOALS.filterClick, { filter: "Все" });
+                            reachGoal(GOALS.filterClick, { filter: filter.label });
                           }}
                         >
-                          Все
-                          <span className="text-muted-foreground">{baseCars.length + baseStock.length}</span>
+                          {filter.label}
+                          <span className="text-muted-foreground">{filter.count}</span>
                         </Link>
-                        {filters.filter((filter) => filter.kind === "class").map((filter) => (
-                          <Link
-                            key={`class-${filter.value}`}
-                            to={catalogFilterUrl(filter)}
-                            className={chipClass(activeFilter?.kind === "class" && activeFilter.value === filter.value)}
-                            aria-current={activeFilter?.kind === "class" && activeFilter.value === filter.value ? "true" : undefined}
-                            onClick={() => {
-                              setFiltersOpen(false);
-                              reachGoal(GOALS.filterClick, { filter: filter.label });
-                            }}
-                          >
-                            {filter.label}
-                            <span className="text-muted-foreground">{filter.count}</span>
-                          </Link>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="mt-6 border-t border-border pt-6">
-                      <div className="text-[10px] uppercase tracking-[0.25em] text-muted-foreground">Марка</div>
-                      <div className="mt-3 flex flex-wrap gap-2">
-                        {filters.filter((filter) => filter.kind === "brand").map((filter) => (
-                          <Link
-                            key={`brand-${filter.value}`}
-                            to={catalogFilterUrl(filter)}
-                            className={chipClass(activeFilter?.kind === "brand" && activeFilter.value === filter.value)}
-                            aria-current={activeFilter?.kind === "brand" && activeFilter.value === filter.value ? "true" : undefined}
-                            onClick={() => {
-                              setFiltersOpen(false);
-                              reachGoal(GOALS.filterClick, { filter: filter.label });
-                            }}
-                          >
-                            {filter.label}
-                            <span className="text-muted-foreground">{filter.count}</span>
-                          </Link>
-                        ))}
-                      </div>
+                      ))}
                     </div>
                   </div>
-                )}
-              </div>
-            </Reveal>
-          )}
-          
-        </div>
-      </section>
 
-      {/* Stock Grid */}
-      <section className="py-20 bg-graphite-deep/30">
-        <div className="container">
-          {activeFilter && (
+                  <div className="mt-6 border-t border-border pt-6">
+                    <div className="text-[10px] uppercase tracking-[0.25em] text-muted-foreground">Марка</div>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {filters.filter((filter) => filter.kind === "brand").map((filter) => (
+                        <Link
+                          key={`brand-${filter.value}`}
+                          to={catalogFilterUrl(filter)}
+                          className={chipClass(activeFilter?.kind === "brand" && activeFilter.value === filter.value)}
+                          aria-current={activeFilter?.kind === "brand" && activeFilter.value === filter.value ? "true" : undefined}
+                          onClick={() => {
+                            setFiltersOpen(false);
+                            reachGoal(GOALS.filterClick, { filter: filter.label });
+                          }}
+                        >
+                          {filter.label}
+                          <span className="text-muted-foreground">{filter.count}</span>
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+          {activeFilter && !isCatalog && (
             <p className="mb-10 text-xs uppercase tracking-[0.25em] text-muted-foreground">
               {activeFilter.label} · {cars.length + stockModels.length}
             </p>
