@@ -43,7 +43,7 @@ export default function StockModel() {
     if (!model) return [];
     const map = new Map<string, StockVariant[]>();
     for (const variant of model.variants) {
-      const key = variant.trim || "Комплектация уточняется";
+      const key = variant.trim;
       const list = map.get(key) ?? [];
       list.push(variant);
       map.set(key, list);
@@ -119,10 +119,10 @@ export default function StockModel() {
         <section className="container mt-16">
           <div className="border border-border">
             {groups.map((group) => (
-              <div key={group.trim} className="border-b border-border last:border-b-0">
+              <div key={group.trim || "no-trim"} className="border-b border-border last:border-b-0">
                 {(group.trim || groups.length > 1) && (
                   <div className="flex flex-wrap items-baseline justify-between gap-2 bg-graphite-deep px-5 py-3 sm:px-6">
-                    <h2 className="font-display text-xl text-gradient-soft">{group.trim}</h2>
+                    <h2 className="font-display text-xl text-gradient-soft">{group.trim || "Комплектация уточняется"}</h2>
                     <span className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
                       {group.variants.reduce((sum, variant) => sum + variant.quantity, 0)} шт.
                     </span>
