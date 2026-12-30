@@ -70,7 +70,7 @@ const HOME = {
     "VIP-консьерж",
   ],
   guarantees: [
-    "Расчёты через аккредитив Сбербанка",
+    "Проверка документов и истории",
     "Официальный договор",
     "Поэтапная оплата",
     "Проверка автомобиля до сделки",
@@ -403,7 +403,7 @@ async function main() {
     { path: "/luxury", title: "Лакшери автомобили — Porsche, Range Rover, AMG | Николаев Premium auto", priority: "0.8" },
     { path: "/exclusive", title: "Эксклюзивные автомобили — Bentley, Maybach, Maserati | Николаев Premium auto", priority: "0.8" },
     { path: "/leasing", title: "Лизинг и кредит на премиальный автомобиль | Николаев Premium auto", priority: "0.7" },
-    { path: "/support", title: "Как проходит сделка — договор, аккредитив, этапы | Николаев Premium auto", priority: "0.7" },
+    { path: "/support", title: "Как проходит сделка — договор, оплата по этапам | Николаев Premium auto", priority: "0.7" },
     {
       path: "/podbor",
       title: "Квиз из 7 вопросов — подбор автомобиля под вашу задачу | Николаев Premium auto",
