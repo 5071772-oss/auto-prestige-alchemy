@@ -102,7 +102,7 @@ export default function Financing() {
                 <p className="text-sm leading-relaxed text-muted-foreground">
                   <span className="text-foreground">Что я делаю.</span> Подбираю автомобиль под задачу,
                   проверяю его до сделки, готовлю документы по машине и веду сделку целиком: договор,
-                  аккредитив, оплата по этапам, логистика, таможня, выдача.
+                  оплата по этапам, логистика, таможня, выдача.
                 </p>
               </div>
             </div>
