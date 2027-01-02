@@ -5,6 +5,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useAnalytics } from "@/lib/analytics";
+import ChatWidget from "@/components/site/ChatWidget";
 const Index = React.lazy(() => import("./pages/Index.tsx"));
 const NotFound = React.lazy(() => import("./pages/NotFound.tsx"));
 const Stock = React.lazy(() => import("./pages/Stock.tsx"));
@@ -64,6 +65,7 @@ const App = () => (
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
+        <ChatWidget />
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>
